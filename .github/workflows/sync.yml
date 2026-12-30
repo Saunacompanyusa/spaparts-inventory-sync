@@ -1,0 +1,23 @@
+name: spaparts-inventory-sync
+on:
+  schedule:
+    - cron: '0 13 * * *'   # 13:00 UTC daily (~8am ET) — after the ~3:20am report
+  workflow_dispatch: {}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install openpyxl
+      - run: python sync.py
+        env:
+          IMAP_HOST: mail.spacemail.com
+          IMAP_PORT: '993'
+          IMAP_USER: ${{ secrets.IMAP_USER }}
+          IMAP_PASS: ${{ secrets.IMAP_PASS }}
+          FROM: communication@spaparts.com
+          SUBJECT: Daily Report
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
